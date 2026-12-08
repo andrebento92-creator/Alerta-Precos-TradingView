@@ -1,0 +1,18 @@
+services:
+  alertas:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"   # com um túnel/proxy no mesmo servidor, usa "127.0.0.1:3000:3000"
+    volumes:
+      - alertas-data:/data
+    environment:
+      TZ: Europe/Lisbon
+      POLL_SECONDS: "30"
+      # PUBLIC_URL: "https://alertas.exemplo.pt"
+      # TRUST_PROXY: "1"
+      # APP_TOKEN: "um-token-comprido-e-aleatorio"
+      # NTFY_SERVER: "https://ntfy.exemplo.pt"
+
+volumes:
+  alertas-data:

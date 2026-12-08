@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>Alertas de Preço</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <div class="login-card">
+      <img src="/icons/icon-192.png" width="72" height="72" alt="">
+      <h1>Alertas de Preço</h1>
+      <p class="muted">Introduz o token de acesso. Aparece no arranque do servidor e fica guardado em <code>data/config.json</code>.</p>
+      <form id="login-form" autocomplete="off">
+        <input id="login-token" type="password" placeholder="Token de acesso" autocomplete="current-password" required>
+        <button class="btn primary" type="submit">Entrar</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </div>
+  </main>
+
+  <div id="main" hidden>
+    <header class="top">
+      <h1>Alertas</h1>
+      <span id="conn" class="conn" title="Ligação ao servidor"></span>
+      <button id="btn-settings" class="icon-btn" aria-label="Definições">⚙️</button>
+    </header>
+    <section id="alerts" class="list" aria-live="polite"><p class="muted center">A carregar…</p></section>
+    <h2 class="section-title">Histórico</h2>
+    <section id="history" class="history"></section>
+    <button id="fab" class="fab" aria-label="Novo alerta">+</button>
+  </div>
+
+  <dialog id="sheet-alert" class="sheet">
+    <div class="sheet-body">
+      <form id="alert-form" novalidate>
+        <header class="sheet-head">
+          <h2 id="alert-title">Novo alerta</h2>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar">✕</button>
+        </header>
+
+        <label>Símbolo
+          <input id="f-symbol" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="BINANCE:BTCUSDT" required>
+        </label>
+        <p id="preview" class="preview muted">Formato do TradingView: BOLSA:SÍMBOLO</p>
+        <details class="help">
+          <summary>Exemplos de símbolos</summary>
+          <ul>
+            <li><code>BINANCE:BTCUSDT</code>, <code>COINBASE:ETHUSD</code></li>
+            <li><code>NASDAQ:AAPL</code>, <code>NYSE:KO</code></li>
+            <li><code>FX:EURUSD</code>, <code>OANDA:XAUUSD</code></li>
+            <li><code>TVC:SPX</code>, <code>XETR:SAP</code>, <code>LSE:VOD</code></li>
+            <li><code>YAHOO:EDP.LS</code> (qualquer ticker do Yahoo Finance)</li>
+          </ul>
+        </details>
+
+        <fieldset class="seg">
+          <legend>Avisar quando o preço estiver</legend>
+          <label><input type="radio" name="condition" value="above" checked><span>Acima de</span></label>
+          <label><input type="radio" name="condition" value="below"><span>Abaixo de</span></label>
+        </fieldset>
+
+        <label>Limite
+          <input id="f-target" type="text" inputmode="decimal" placeholder="ex.: 100000" required>
+        </label>
+        <div id="chips" class="chips disabled" aria-label="Atalhos relativos ao preço atual">
+          <button type="button" class="chip" data-pct="-10">−10%</button>
+          <button type="button" class="chip" data-pct="-5">−5%</button>
+          <button type="button" class="chip" data-pct="5">+5%</button>
+          <button type="button" class="chip" data-pct="10">+10%</button>
+        </div>
+
+        <label>Nota (opcional)
+          <input id="f-note" type="text" maxlength="120" placeholder="ex.: zona de compra">
+        </label>
+        <label class="check">
+          <input id="f-repeat" type="checkbox">
+          <span>Repetir: avisar de novo sempre que o preço voltar a cruzar o limite</span>
+        </label>
+
+        <p id="form-error" class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="btn-delete" class="btn danger" hidden>Apagar</button>
+          <button type="submit" class="btn primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="sheet-settings" class="sheet">
+    <div class="sheet-body">
+      <header class="sheet-head">
+        <h2>Definições</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Fechar">✕</button>
+      </header>
+
+      <section class="block">
+        <h3>Notificações no Android</h3>
+        <ol class="steps">
+          <li>Instala a app <strong>ntfy</strong> (Google Play ou F-Droid).</li>
+          <li>Toca em <strong>+</strong> e subscreve este tópico:
+            <div class="copy-row"><code id="s-topic"></code><button type="button" class="btn small" data-copy="s-topic">Copiar</button></div>
+            <p id="s-server" class="muted small" hidden></p>
+          </li>
+          <li>Envia um teste para confirmar:</li>
+        </ol>
+        <button id="btn-test" type="button" class="btn">Enviar notificação de teste</button>
+      </section>
+
+      <section class="block">
+        <h3>Webhook do TradingView</h3>
+        <p class="muted small">Cola este URL no campo <em>Webhook URL</em> de um alerta do TradingView. A mensagem do alerta passa a ser a notificação no telemóvel.</p>
+        <div class="copy-row"><code id="s-webhook"></code><button type="button" class="btn small" data-copy="s-webhook">Copiar</button></div>
+      </section>
+
+      <section class="block">
+        <h3>Aplicação</h3>
+        <p id="s-poll" class="muted small"></p>
+        <button id="btn-install" type="button" class="btn" hidden>Instalar no ecrã principal</button>
+        <button id="btn-logout" type="button" class="btn danger">Terminar sessão</button>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" popover="manual" role="status"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

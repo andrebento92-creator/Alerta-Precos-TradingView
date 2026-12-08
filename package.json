@@ -1,0 +1,13 @@
+{
+  "name": "alertas-preco",
+  "version": "1.0.0",
+  "description": "Alertas de preço com notificações no Android (PWA + servidor Node, sem dependências)",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "icons": "node tools/make-icons.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
